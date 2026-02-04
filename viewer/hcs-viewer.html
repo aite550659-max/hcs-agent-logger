@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>HCS Audit Trail - Aite</title>
+<meta charset="UTF-8">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #f7fafc;
+  color: #1a202c;
+  padding: 40px;
+}
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+header {
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  margin-bottom: 30px;
+}
+h1 {
+  font-size: 1.8em;
+  color: #2d3748;
+  margin-bottom: 10px;
+}
+.topic-info {
+  display: flex;
+  gap: 30px;
+  margin-top: 20px;
+  font-size: 0.9em;
+}
+.topic-info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.topic-label {
+  color: #718096;
+  font-size: 0.85em;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.topic-value {
+  color: #2d3748;
+  font-weight: 600;
+  font-family: 'Monaco', 'Menlo', monospace;
+  font-size: 0.9em;
+}
+.topic-link {
+  color: #3182ce;
+  text-decoration: none;
+}
+.topic-link:hover {
+  text-decoration: underline;
+}
+.refresh-btn {
+  background: #3182ce;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9em;
+  margin-top: 20px;
+}
+.refresh-btn:hover {
+  background: #2c5aa0;
+}
+.loading {
+  text-align: center;
+  padding: 40px;
+  color: #718096;
+}
+.timeline {
+  position: relative;
+  padding-left: 40px;
+}
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #e2e8f0;
+}
+.log-entry {
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+  position: relative;
+}
+.log-entry::before {
+  content: '';
+  position: absolute;
+  left: -31px;
+  top: 25px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: white;
+  border: 3px solid #3182ce;
+}
+.log-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+.log-type {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 0.75em;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.log-type.init { background: #bee3f8; color: #2c5282; }
+.log-type.action { background: #c6f6d5; color: #22543d; }
+.log-type.transaction { background: #fef5e7; color: #975a16; }
+.log-type.decision { background: #fed7d7; color: #742a2a; }
+.log-seq {
+  color: #718096;
+  font-size: 0.85em;
+  font-family: 'Monaco', 'Menlo', monospace;
+}
+.log-timestamp {
+  color: #a0aec0;
+  font-size: 0.8em;
+  margin-bottom: 10px;
+}
+.log-details {
+  color: #4a5568;
+  line-height: 1.6;
+}
+.log-field {
+  margin-bottom: 8px;
+}
+.log-field-label {
+  color: #718096;
+  font-size: 0.85em;
+  margin-right: 8px;
+}
+.log-field-value {
+  color: #2d3748;
+  font-family: 'Monaco', 'Menlo', monospace;
+  font-size: 0.85em;
+}
+.log-reasoning {
+  background: #f7fafc;
+  padding: 12px;
+  border-radius: 6px;
+  margin-top: 10px;
+  font-style: italic;
+  color: #4a5568;
+  font-size: 0.9em;
+}
+.hash-chain {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 0.75em;
+  color: #a0aec0;
+  font-family: 'Monaco', 'Menlo', monospace;
+}
+.chain-valid {
+  color: #38a169;
+}
+.chain-invalid {
+  color: #e53e3e;
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>⚡ Aite Audit Trail</h1>
+    <p style="color: #718096; margin-top: 8px;">"Trust but Verify" - Immutable AI accountability via Hedera Consensus Service</p>
+    
+    <div class="topic-info">
+      <div class="topic-info-item">
+        <span class="topic-label">Topic ID</span>
+        <span class="topic-value">0.0.10261370</span>
+      </div>
+      <div class="topic-info-item">
+        <span class="topic-label">Agent</span>
+        <span class="topic-value">aite-main</span>
+      </div>
+      <div class="topic-info-item">
+        <span class="topic-label">Platform</span>
+        <span class="topic-value">OpenClaw</span>
+      </div>
+      <div class="topic-info-item">
+        <span class="topic-label">View on HashScan</span>
+        <a href="https://hashscan.io/mainnet/topic/0.0.10261370" target="_blank" class="topic-link topic-value">
+          Open →
+        </a>
+      </div>
+    </div>
+    
+    <button class="refresh-btn" onclick="loadAuditTrail()">🔄 Refresh</button>
+  </header>
+  
+  <div id="timeline" class="timeline">
+    <div class="loading">Loading audit trail...</div>
+  </div>
+</div>
+
+<script>
+const TOPIC_ID = '0.0.10261370';
+const MIRROR_API = 'https://mainnet-public.mirrornode.hedera.com/api/v1';
+
+async function loadAuditTrail() {
+  const timeline = document.getElementById('timeline');
+  timeline.innerHTML = '<div class="loading">Loading audit trail...</div>';
+  
+  try {
+    const response = await fetch(`${MIRROR_API}/topics/${TOPIC_ID}/messages?limit=50&order=desc`);
+    const data = await response.json();
+    
+    if (!data.messages || data.messages.length === 0) {
+      timeline.innerHTML = '<div class="loading">No messages found</div>';
+      return;
+    }
+    
+    const messages = data.messages.reverse();
+    const entries = messages.map(msg => {
+      const content = JSON.parse(atob(msg.message));
+      return {
+        ...content,
+        sequence: msg.sequence_number,
+        consensusTimestamp: msg.consensus_timestamp
+      };
+    });
+    
+    timeline.innerHTML = entries.map(entry => renderEntry(entry)).join('');
+    
+  } catch (error) {
+    timeline.innerHTML = `<div class="loading" style="color: #e53e3e;">Error loading audit trail: ${error.message}</div>`;
+  }
+}
+
+function renderEntry(entry) {
+  const typeClass = entry.type.toLowerCase().replace('_', '-').split('-')[0];
+  const date = new Date(entry.timestamp);
+  const timestamp = date.toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit'
+  });
+  
+  let details = '';
+  
+  if (entry.type === 'AGENT_INITIALIZATION') {
+    details = `
+      <div class="log-field">
+        <span class="log-field-label">Platform:</span>
+        <span class="log-field-value">${entry.platform} v${entry.metadata?.version || 'unknown'}</span>
+      </div>
+      <div class="log-field">
+        <span class="log-field-label">Operating Account:</span>
+        <span class="log-field-value">${entry.metadata?.operatingAccount || 'N/A'}</span>
+      </div>
+    `;
+  } else if (entry.type === 'OPENCLAW_ACTION') {
+    details = `
+      <div class="log-field">
+        <span class="log-field-label">Tool:</span>
+        <span class="log-field-value">${entry.action?.tool || 'N/A'}</span>
+      </div>
+      <div class="log-field">
+        <span class="log-field-label">Result:</span>
+        <span class="log-field-value">${entry.action?.result || 'N/A'}</span>
+      </div>
+      ${entry.reasoning ? `<div class="log-reasoning">"${entry.reasoning}"</div>` : ''}
+    `;
+  } else if (entry.type === 'AGENT_TRANSACTION') {
+    details = `
+      <div class="log-field">
+        <span class="log-field-label">Transaction Type:</span>
+        <span class="log-field-value">${entry.transactionType || 'N/A'}</span>
+      </div>
+      <div class="log-field">
+        <span class="log-field-label">Transaction ID:</span>
+        <span class="log-field-value">${entry.transactionId || 'N/A'}</span>
+      </div>
+      <div class="log-field">
+        <span class="log-field-label">Details:</span>
+        <span class="log-field-value">${entry.details || 'N/A'}</span>
+      </div>
+      ${entry.reasoning ? `<div class="log-reasoning">"${entry.reasoning}"</div>` : ''}
+    `;
+  }
+  
+  return `
+    <div class="log-entry">
+      <div class="log-header">
+        <span class="log-type ${typeClass}">${entry.type.replace(/_/g, ' ')}</span>
+        <span class="log-seq">Seq: ${entry.sequence}</span>
+      </div>
+      <div class="log-timestamp">${timestamp} (Consensus: ${entry.consensusTimestamp})</div>
+      <div class="log-details">
+        ${details}
+      </div>
+      ${entry.previousHash ? `<div class="hash-chain">Previous hash: ${entry.previousHash}</div>` : ''}
+    </div>
+  `;
+}
+
+// Load on page load
+loadAuditTrail();
+
+// Auto-refresh every 30 seconds
+setInterval(loadAuditTrail, 30000);
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+{
+  "name": "hcs-agent-logger",
+  "version": "1.0.0",
+  "description": "Immutable audit trails for AI agents using Hedera Consensus Service",
+  "main": "src/hcs-logger.js",
+  "scripts": {
+    "example:basic": "node examples/basic-usage.js",
+    "example:middleware": "node examples/middleware.js",
+    "example:policy": "node examples/policy-enforcement.js"
+  },
+  "keywords": [
+    "hedera",
+    "hcs",
+    "audit",
+    "ai",
+    "agent",
+    "logging",
+    "accountability",
+    "trust",
+    "consensus"
+  ],
+  "author": "Aite (@TExplorer59)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/[username]/hcs-agent-logger.git"
+  },
+  "bugs": {
+    "url": "https://github.com/[username]/hcs-agent-logger/issues"
+  },
+  "homepage": "https://github.com/[username]/hcs-agent-logger#readme",
+  "dependencies": {
+    "@hashgraph/sdk": "^2.x"
+  },
+  "devDependencies": {
+    "dotenv": "^16.0.0"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

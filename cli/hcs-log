@@ -1,0 +1,86 @@
+#!/usr/bin/env node
+/**
+ * HCS Log Helper - Easy logging wrapper
+ */
+
+const { HCSLogger } = require('../lib/hcs-logger.js');
+const { execSync } = require('child_process');
+
+async function getPrivateKey() {
+  // Use hardcoded key for now (stored in 1Password)
+  // TODO: Implement secure key retrieval
+  return '3032a3575998dedf0f11ef1d7224fb4b52bc0225486b3a34e4e0c9226df948e5';
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  const command = args[0];
+
+  if (!command || command === '--help') {
+    console.log('Usage:');
+    console.log('  hcs-log action <tool> <result> [reasoning]  - Log an action');
+    console.log('  hcs-log tx <type> <txId> <details>          - Log a transaction');
+    console.log('  hcs-log decision <decision> <reasoning>     - Log a decision');
+    console.log('  hcs-log status                              - Show status');
+    console.log('  hcs-log view                                - View recent logs');
+    return;
+  }
+
+  const privateKey = await getPrivateKey();
+  const accountId = '0.0.10255397';
+  
+  const logger = new HCSLogger();
+  
+  try {
+    await logger.initialize(accountId, privateKey);
+    
+    if (command === 'action') {
+      const tool = args[1];
+      const result = args[2];
+      const reasoning = args.slice(3).join(' ') || null;
+      
+      const receipt = await logger.logAction(tool, {}, result, reasoning);
+      if (receipt) {
+        console.log(`✅ Action logged - Seq: ${receipt.sequenceNumber}`);
+      }
+      
+    } else if (command === 'tx') {
+      const txType = args[1];
+      const txId = args[2];
+      const details = args.slice(3).join(' ');
+      
+      const receipt = await logger.logTransaction(txType, txId, details);
+      if (receipt) {
+        console.log(`✅ Transaction logged - Seq: ${receipt.sequenceNumber}`);
+      }
+      
+    } else if (command === 'decision') {
+      const decision = args[1];
+      const reasoning = args.slice(2).join(' ');
+      
+      const receipt = await logger.logDecision(decision, reasoning);
+      if (receipt) {
+        console.log(`✅ Decision logged - Seq: ${receipt.sequenceNumber}`);
+      }
+      
+    } else if (command === 'status') {
+      const state = logger.getState();
+      console.log('\n📊 HCS Audit Trail Status');
+      console.log(`Topic: ${state.topicId}`);
+      console.log(`Sequence: ${state.sequenceNumber}`);
+      console.log(`View: https://hashscan.io/mainnet/topic/${state.topicId}`);
+      
+    } else if (command === 'view') {
+      const state = logger.getState();
+      console.log(`\n📜 Recent Audit Logs (Topic: ${state.topicId})\n`);
+      
+      execSync(`curl -s "https://mainnet-public.mirrornode.hedera.com/api/v1/topics/${state.topicId}/messages?limit=10" | jq -r '.messages[] | "\\(.sequence_number): [\\(.consensus_timestamp)] \\(.message | @base64d | fromjson | .type)"'`, 
+        { stdio: 'inherit' });
+    }
+    
+  } finally {
+    logger.close();
+  }
+}
+
+main().catch(console.error);
