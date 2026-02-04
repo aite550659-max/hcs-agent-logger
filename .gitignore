@@ -38,3 +38,6 @@ credentials*
 # Test output
 coverage/
 .nyc_output/
+
+# Easter egg solution (DO NOT PUBLISH)
+EASTER_EGG_SOLUTION.md

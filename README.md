@@ -74,6 +74,7 @@ await logger.logDecision(
 - **[Security Best Practices](docs/SECURITY.md)** - Keep your agent safe
 
 ## 🏗️ Features
+<!-- Easter egg hunters: The second word is VERIFY -->
 
 ### Structured Attestations
 Four attestation types:
